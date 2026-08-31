@@ -1,0 +1,11 @@
+﻿@{
+    ViewData["Title"] = "All Tickets (System)";
+}
+<h4 class="mb-3"><i class="bi bi-globe me-2"></i>All Tickets Across System</h4>
+<table class="table table-striped">
+    <thead><tr><th>Ref</th><th>Subject</th><th>Status</th><th>Priority</th><th>Created</th></tr></thead>
+    <tbody>@foreach(var t in Model) {
+        <tr><td><strong class="text-primary">@t.ReferenceNumber</strong></td><td>@t.Subject</td><td><span class="badge bg-primary">@t.Status</span></td><td>@t.Priority</td><td>@t.CreatedAt.ToString("yyyy-MM-dd")</td></tr>
+    }
+</tbody>
+</table>

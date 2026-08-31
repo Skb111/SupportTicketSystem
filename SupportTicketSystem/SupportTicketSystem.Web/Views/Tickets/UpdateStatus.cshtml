@@ -1,0 +1,30 @@
+﻿@using SupportTicketSystem.Domain
+@{
+    ViewData["Title"] = "Update Ticket Status";
+}
+
+<h2>Update Ticket Status — @Model.ReferenceNumber</h2>
+<dl class="row">
+    <dt class="col-sm-3">Subject</dt>
+    <dd class="col-sm-9">@Model.Subject</dd>
+    <dt class="col-sm-3">Current Status</dt>
+    <dd class="col-sm-9">@Model.Status</dd>
+</dl>
+
+<form asp-action="UpdateStatus" method="post">
+    <input type="hidden" name="id" value="@Model.Id" />
+    <div class="mb-3">
+        <label>New Status</label>
+        <select name="newStatus" class="form-control">
+            <option value="@TicketStatus.Open">Open</option>
+            <option value="@TicketStatus.Assigned">Assigned</option>
+            <option value="@TicketStatus.InProgress">In Progress</option>
+            <option value="@TicketStatus.Resolved">Resolved</option>
+            <option value="@TicketStatus.Closed">Closed</option>
+            <option value="@TicketStatus.Reopened">Reopened</option>
+            <option value="@TicketStatus.Cancelled">Cancelled</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Update Status</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

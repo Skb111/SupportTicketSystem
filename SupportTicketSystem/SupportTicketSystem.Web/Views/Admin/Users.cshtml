@@ -1,0 +1,11 @@
+﻿@{
+    ViewData["Title"] = "Manage Users";
+}
+<h4 class="mb-3"><i class="bi bi-people me-2"></i>All Users</h4>
+<table class="table table-striped">
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Team ID</th></tr></thead>
+    <tbody>@foreach(var u in Model) {
+        <tr><td>@u.FullName</td><td>@u.Email</td><td><span class="badge bg-primary">@u.Role</span></td><td>@u.TeamId</td></tr>
+    }
+</tbody>
+</table>

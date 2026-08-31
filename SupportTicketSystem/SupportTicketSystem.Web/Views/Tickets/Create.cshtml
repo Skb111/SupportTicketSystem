@@ -1,0 +1,29 @@
+﻿@{
+    ViewData["Title"] = "Create Ticket";
+}
+<h2>Create Support Ticket</h2>
+<form method="post">
+    <div class="mb-3">
+        <label>Subject</label>
+        <input name="Subject" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label>Description</label>
+        <textarea name="Description" class="form-control" rows="4" required></textarea>
+    </div>
+    <div class="mb-3">
+        <label>Category ID (1=Tech, 2=Billing, 3=General)</label>
+        <input name="CategoryId" type="number" class="form-control" value="1" />
+    </div>
+    <div class="mb-3">
+        <label>Priority</label>
+        <select name="Priority" class="form-control">
+            <option value="0">Low</option>
+            <option value="1" selected>Medium</option>
+            <option value="2">High</option>
+            <option value="3">Critical</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Submit Ticket</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

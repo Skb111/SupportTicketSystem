@@ -1,0 +1,27 @@
+﻿@{
+    ViewData["Title"] = "Login";
+}
+<h2>Login</h2>
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+<form method="post">
+    <div class="mb-3">
+        <label>Email</label>
+        <input type="email" name="email" class="form-control" required />
+    </div>
+    <div class="mb-3">
+        <label>Password</label>
+        <input type="password" name="password" class="form-control" required />
+    </div>
+    <button type="submit" class="btn btn-primary">Sign In</button>
+</form>
+<hr />
+<p><strong>Test Accounts:</strong></p>
+<ul>
+    <li>Customer: customer@test.com / Test@1234</li>
+    <li>Agent: agent@test.com / Test@1234</li>
+    <li>Manager: manager@test.com / Test@1234</li>
+    <li>Admin: admin@test.com / Test@1234</li>
+</ul>

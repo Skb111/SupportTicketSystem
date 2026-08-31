@@ -1,0 +1,31 @@
+﻿@{
+    ViewData["Title"] = "Admin System Reports"; var r = ViewBag.Report as SupportTicketSystem.Application.SystemReportStats;
+}
+
+<h2 class="fw-bold text-dark mb-4"><i class="bi bi-bar-chart-fill me-2 text-primary"></i>System Administration & Reports</h2>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3 col-sm-6"><div class="card stat-card primary p-3"><h3 class="fw-bold text-primary">@r?.TotalTickets</h3><p class="text-muted mb-0"><i class="bi bi-file-earmark-text"></i> Total Tickets</p></div></div>
+    <div class="col-md-3 col-sm-6"><div class="card stat-card success p-3"><h3 class="fw-bold text-success">@r?.TicketsThisWeek</h3><p class="text-muted mb-0"><i class="bi bi-calendar-week"></i> This Week</p></div></div>
+    <div class="col-md-3 col-sm-6"><div class="card stat-card info p-3"><h3 class="fw-bold text-info">@r?.TicketsThisMonth</h3><p class="text-muted mb-0"><i class="bi bi-calendar"></i> This Month</p></div></div>
+    <div class="col-md-3 col-sm-6"><div class="card stat-card danger p-3"><h3 class="fw-bold text-danger">@r?.BreachedSlaTickets</h3><p class="text-muted mb-0"><i class="bi bi-exclamation-triangle"></i> SLA Breached</p></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3"><div class="card stat-card primary p-3"><h4 class="fw-bold">@r?.TotalUsers</h4><p class="text-muted">Total Users</p></div></div>
+    <div class="col-md-3"><div class="card stat-card success p-3"><h4 class="fw-bold">@r?.TotalAgents</h4><p class="text-muted">Support Agents</p></div></div>
+    <div class="col-md-3"><div class="card stat-card warning p-3"><h4 class="fw-bold">@r?.TotalManagers</h4><p class="text-muted">Team Managers</p></div></div>
+    <div class="col-md-3"><div class="card stat-card info p-3"><h4 class="fw-bold">@r?.TotalTeams</h4><p class="text-muted">Teams</p></div></div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white fw-bold"><i class="bi bi-tools me-2"></i>Management Panels</div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-3"><a asp-action="Users" class="btn btn-outline-primary w-100 py-3"><i class="bi bi-people fs-4 d-block mb-2"></i>Manage Users</a></div>
+            <div class="col-md-3"><a asp-action="Teams" class="btn btn-outline-success w-100 py-3"><i class="bi bi-diagram-3 fs-4 d-block mb-2"></i>Manage Teams</a></div>
+            <div class="col-md-3"><a asp-action="Categories" class="btn btn-outline-warning w-100 py-3"><i class="bi bi-tags fs-4 d-block mb-2"></i>Manage Categories</a></div>
+            <div class="col-md-3"><a asp-action="AllTickets" class="btn btn-outline-info w-100 py-3"><i class="bi bi-list-check fs-4 d-block mb-2"></i>View All Tickets</a></div>
+        </div>
+    </div>
+</div>

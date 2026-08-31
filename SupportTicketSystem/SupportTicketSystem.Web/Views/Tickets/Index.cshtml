@@ -1,0 +1,290 @@
+﻿@using System.Linq
+@model IEnumerable<SupportTicketSystem.Domain.Ticket>
+@using SupportTicketSystem.Application
+@using SupportTicketSystem.Domain
+@{
+    ViewData["Title"] = "Tickets Dashboard";
+    var stats = ViewBag.Stats as DashboardStats;
+    var role = (UserRole)ViewBag.UserRole;
+
+    // Get current filter values from Route/Query
+    var status = ViewContext.HttpContext.Request.Query["Status"].FirstOrDefault();
+    var priority = ViewContext.HttpContext.Request.Query["Priority"].FirstOrDefault();
+    var categoryId = ViewContext.HttpContext.Request.Query["CategoryId"].FirstOrDefault();
+    var dateFrom = ViewContext.HttpContext.Request.Query["DateFrom"].FirstOrDefault();
+    var dateTo = ViewContext.HttpContext.Request.Query["DateTo"].FirstOrDefault();
+    var search = ViewContext.HttpContext.Request.Query["Search"].FirstOrDefault();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold text-dark">
+        <i class="bi bi-list-check me-2 text-primary"></i>Tickets Dashboard
+    </h2>
+    @if (role == UserRole.Customer)
+    {
+        <a asp-action="Create" class="btn btn-primary shadow">
+            <i class="bi bi-plus-lg me-1"></i>New Ticket
+        </a>
+    }
+</div>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-info alert-dismissible fade show" role="alert">
+        <i class="bi bi-info-circle me-2"></i>@TempData["Message"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- 📊 STATISTIC CARDS -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3 col-sm-6">
+        <div class="card stat-card primary p-3">
+            <h3 class="mb-1 fw-bold text-primary">@stats?.TotalTickets</h3>
+            <p class="text-muted mb-0"><i class="bi bi-file-earmark-text me-1"></i>Total Tickets</p>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="card stat-card warning p-3">
+            <h3 class="mb-1 fw-bold text-warning">@stats?.OpenTickets</h3>
+            <p class="text-muted mb-0"><i class="bi bi-clock-history me-1"></i>Open / Active</p>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="card stat-card success p-3">
+            <h3 class="mb-1 fw-bold text-success">@stats?.ResolvedTickets</h3>
+            <p class="text-muted mb-0"><i class="bi bi-check-circle-fill me-1"></i>Resolved</p>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+        <div class="card stat-card danger p-3">
+            <h3 class="mb-1 fw-bold text-danger">@stats?.BreachedSlaTickets</h3>
+            <p class="text-muted mb-0"><i class="bi bi-exclamation-triangle-fill me-1"></i>SLA Breached</p>
+        </div>
+    </div>
+</div>
+
+<!-- 🔍 FILTER PANEL -->
+<div class="card mb-4">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center cursor-pointer" data-bs-toggle="collapse" data-bs-target="#filterBody">
+        <span class="fw-bold">
+            <i class="bi bi-funnel me-2"></i>Filter & Search Tickets
+            @if (!string.IsNullOrEmpty(status) || !string.IsNullOrEmpty(priority) || !string.IsNullOrEmpty(search))
+            { <span class="badge bg-primary ms-2">Active</span> }
+        </span>
+        <i class="bi bi-chevron-down"></i>
+    </div>
+    <div class="collapse show" id="filterBody">
+        <div class="card-body">
+            <form method="get" asp-action="Index">
+                <div class="row g-3">
+                    <!-- Search -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Search (Subject)</label>
+                        <input type="text" name="Search" class="form-control" placeholder="Search..." value="@search" />
+                    </div>
+                    <!-- Status -->
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">Status</label>
+                        <select name="Status" class="form-select">
+                            <option value="">All Status</option>
+                            <option value="Open" selected="@(status == "Open" ? "selected" : null)">Open</option>
+                            <option value="Assigned" selected="@(status == "Assigned" ? "selected" : null)">Assigned</option>
+                            <option value="InProgress" selected="@(status == "InProgress" ? "selected" : null)">In Progress</option>
+                            <option value="Resolved" selected="@(status == "Resolved" ? "selected" : null)">Resolved</option>
+                            <option value="Closed" selected="@(status == "Closed" ? "selected" : null)">Closed</option>
+                            <option value="Reopened" selected="@(status == "Reopened" ? "selected" : null)">Reopened</option>
+                            <option value="Cancelled" selected="@(status == "Cancelled" ? "selected" : null)">Cancelled</option>
+                        </select>
+                    </div>  
+                    <!-- Priority -->
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">Priority</label>
+                        <select name="Priority" class="form-select">
+                            <option value="">All Priority</option>
+                            <option value="0" selected="@(priority == "0" ? "selected" : null)">Low</option>
+                            <option value="1" selected="@(priority == "1" ? "selected" : null)">Medium</option>
+                            <option value="2" selected="@(priority == "2" ? "selected" : null)">High</option>
+                            <option value="3" selected="@(priority == "3" ? "selected" : null)">Critical</option>
+                        </select>
+                    </div>
+                    <!-- Category -->
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">Category</label>
+                        <select name="CategoryId" class="form-select">
+                            <option value="">All Categories</option>
+                            <option value="1" selected="@(categoryId == "1" ? "selected" : null)">Technical</option>
+                            <option value="2" selected="@(categoryId == "2" ? "selected" : null)">Billing</option>
+                            <option value="3" selected="@(categoryId == "3" ? "selected" : null)">General</option>
+                        </select>
+                    </div>
+                    <!-- Date Range -->
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">From</label>
+                        <input type="date" name="DateFrom" class="form-control" value="@dateFrom" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">To</label>
+                        <input type="date" name="DateTo" class="form-control" value="@dateTo" />
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i>Apply Filter
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-lg me-1"></i>Clear All
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 📋 TICKETS TABLE -->
+<div class="card">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-bold"><i class="bi bi-table me-2"></i>Ticket List</span>
+        <small class="text-muted">@Model.Count() ticket(s) found</small>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>Reference #</th>
+                        <th>Subject</th>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th>Created</th>
+                        <th>SLA</th>
+                        <th width="220">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-center py-4 text-muted">
+                        <i class="bi bi-inbox fs-1"></i>
+                        <p class="mt-2">No tickets found. Try adjusting your filters or create a new ticket!</p>
+                    </td></tr>
+                }
+                @foreach (var t in Model)
+                {
+                    <tr class="@(t.IsSlaBreached ? "table-danger bg-opacity-10" : "")">
+                        <td><strong class="text-primary">@t.ReferenceNumber</strong></td>
+                        <td>@t.Subject</td>
+                        <td>
+                            @{
+                                var statusClass = t.Status switch
+                                {
+                                    TicketStatus.Open => "bg-primary",
+                                    TicketStatus.Assigned => "bg-info",
+                                    TicketStatus.InProgress => "bg-warning text-dark",
+                                    TicketStatus.Resolved => "bg-success",
+                                    TicketStatus.Closed => "bg-secondary",
+                                    TicketStatus.Reopened => "bg-warning text-dark",
+                                    TicketStatus.Cancelled => "bg-danger",
+                                    _ => "bg-dark"
+                                };
+                            }
+                            <span class="badge @statusClass">@t.Status</span>
+                        </td>
+                        <td>
+                            @{
+                                var prioClass = t.Priority switch
+                                {
+                                    TicketPriority.Low => "bg-light text-dark border",
+                                    TicketPriority.Medium => "bg-primary",
+                                    TicketPriority.High => "bg-warning text-dark",
+                                    TicketPriority.Critical => "bg-danger",
+                                    _ => "bg-secondary"
+                                };
+                            }
+                            <span class="badge @prioClass">@t.Priority</span>
+                        </td>
+                        <td>@t.CreatedAt.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            @if (t.IsSlaBreached)
+                            { <span class="badge bg-danger"><i class="bi bi-exclamation-triangle-fill me-1"></i>BREACHED</span> }
+                            else
+                            { <span class="badge bg-success"><i class="bi bi-check-lg"></i> OK</span> }
+                        </td>
+                        <td>
+                            @if (role == UserRole.Customer)
+                            {
+                                if (t.Status is TicketStatus.Resolved or TicketStatus.Closed)
+                                {
+                                    <form asp-action="Reopen" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@t.Id" />
+                                        <button class="btn btn-sm btn-outline-warning"><i class="bi bi-arrow-counterclockwise"></i> Reopen</button>
+                                    </form>
+                                }
+                                @if (t.Status is TicketStatus.Resolved)
+                                {
+                                    <form asp-action="Close" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@t.Id" />
+                                        <button class="btn btn-sm btn-outline-success"><i class="bi bi-check-lg"></i> Close</button>
+                                    </form>
+                                }
+                            }
+
+                            @if (role == UserRole.SupportAgent)
+                            {
+                                if (t.Status is TicketStatus.Open or TicketStatus.Assigned)
+                                {
+                                    <form asp-action="AssignToSelf" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@t.Id" />
+                                        <button class="btn btn-sm btn-primary"><i class="bi bi-person-plus-fill"></i> Take</button>
+                                    </form>
+                                }
+                                @if (t.Status is TicketStatus.Assigned or TicketStatus.InProgress)
+                                {
+                                    <form asp-action="Resolve" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@t.Id" />
+                                        <button class="btn btn-sm btn-success"><i class="bi bi-check2-all"></i> Resolve</button>
+                                    </form>
+                                }
+                                @if (t.Status is not TicketStatus.Closed and not TicketStatus.Cancelled)
+                                {
+                                    <select onchange="go(this,'/Tickets/UpdateStatus?id=@t.Id&newStatus=')" class="form-select form-select-sm d-inline w-auto">
+                                        <option value="">Status</option>
+                                        <option value="@TicketStatus.InProgress">In Progress</option>
+                                        <option value="@TicketStatus.Resolved">Resolved</option>
+                                    </select>
+                                }
+                            }
+
+                            @if (role is UserRole.SupportManager or UserRole.Administrator)
+                            {
+                                @if (t.Status is not TicketStatus.Closed and not TicketStatus.Cancelled)
+                                {
+                                    <select onchange="go(this,'/Tickets/UpdatePriority?id=@t.Id&newPriority=')" class="form-select form-select-sm d-inline w-auto">
+                                        <option value="">Priority</option>
+                                        <option value="@TicketPriority.Low">🟢 Low</option>
+                                        <option value="@TicketPriority.Medium">🔵 Medium</option>
+                                        <option value="@TicketPriority.High">🟠 High</option>
+                                        <option value="@TicketPriority.Critical">🔴 Critical</option>
+                                    </select>
+                                    <select onchange="go(this,'/Tickets/UpdateStatus?id=@t.Id&newStatus=')" class="form-select form-select-sm d-inline w-auto">
+                                        <option value="">Status</option>
+                                        <option value="@TicketStatus.Open">Open</option>
+                                        <option value="@TicketStatus.Assigned">Assigned</option>
+                                        <option value="@TicketStatus.InProgress">In Progress</option>
+                                        <option value="@TicketStatus.Resolved">Resolved</option>
+                                        <option value="@TicketStatus.Closed">Closed</option>
+                                    </select>
+                                }
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+function go(s, base) { if(s.value) { const f=document.createElement('form');f.method='post';f.action=base+s.value;document.body.appendChild(f);f.submit(); } }
+</script>

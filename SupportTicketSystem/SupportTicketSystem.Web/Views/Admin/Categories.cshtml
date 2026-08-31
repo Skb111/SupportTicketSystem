@@ -1,0 +1,11 @@
+﻿@{
+    ViewData["Title"] = "Manage Categories";
+}
+<h4 class="mb-3"><i class="bi bi-tags me-2"></i>Ticket Categories</h4>
+<table class="table table-striped">
+    <thead><tr><th>ID</th><th>Name</th></tr></thead>
+    <tbody>@foreach(var c in Model) {
+        <tr><td>@c.Id</td><td>@c.Name</td></tr>
+    }
+</tbody>
+</table>
